@@ -8,7 +8,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 const app = express();
-const port = process.env.port || 8080;
+const port = process.env.port || 5000;
 
 // middleware
 app.use(cors());
@@ -45,9 +45,7 @@ const bookings = db.collection("bookings");
 let cachedJWKS;
 function getJWKS() {
   if (!cachedJWKS) {
-    cachedJWKS = createRemoteJWKSet(
-      new URL(`${process.env.FRONTEND_URL}/api/auth/jwks`),
-    );
+    cachedJWKS = createRemoteJWKSet(new URL(`${process.env.FRONTEND_URL}/api/auth/jwks`));
   }
   return cachedJWKS;
 }
@@ -73,8 +71,7 @@ const verifyToken = async (req, res, next) => {
   } catch (error) {
     console.error("JWT verification failed:", error);
     const isJwtError =
-      error?.code?.startsWith?.("ERR_JWT_") ||
-      error?.code?.startsWith?.("ERR_JWS_");
+      error?.code?.startsWith?.("ERR_JWT_") || error?.code?.startsWith?.("ERR_JWS_");
     return res
       .status(isJwtError ? 401 : 500)
       .send({ msg: isJwtError ? "Unauthorized" : "Unauthorized or Server Error" });
